@@ -9,7 +9,7 @@ description: 抖音内容详情数据只读：关键词搜视频/图文、用户
 description_zh: "抖音内容详情公开数据（只读）：按视频链接或 aweme_id 返回单条作品的 desc 文案、tags 话题标签、create_time 发布时间、时长、作者字段与点赞/评论/收藏/分享等互动指标，输出结构化 JSON；另支持关键词搜视频/图文（综合/最多点赞/最新排序，1天/7天/半年时间范围、时长与内容类型筛选）、用户/达人搜索、博主作品列表与粉丝获赞数据、视频评论与实时热榜/热搜；可按剧本做需求挖掘与公域获客/竞品截流（search→comment）。JSON 可直接导入 Excel/BI，用于选题、对标账号、竞品分析、舆情监控与详情字段整理。无需登录抖音、不写操作、零第三方依赖。按量 Token 单次最多 10000 条；包月 Token 视频搜索/用户搜索/作品 ≤30 条、评论 ≤50 条（详情与热榜不限），超限返回 PLAN_LIMIT。"
 description_en: "Douyin (TikTok China) public content-detail data, read-only: single-post detail by video URL or aweme_id with desc caption, tags, create_time, duration, author fields and digg/comment/collect/share engagement counters in structured JSON; keyword search for videos and image posts with sorting, time range, duration and content-type filters; user/creator search; a creator's post list with follower and like counts; video comments and the real-time Douyin hot list. Supports demand mining and public-traffic lead generation / competitor traffic interception via search-to-comment playbooks. Structured JSON drops straight into Excel/BI for topic selection, account benchmarking, competitor analysis, sentiment monitoring and post-detail field curation. No Douyin login, no write operations, zero third-party dependencies. Up to 10,000 records per metered call; monthly plans cap search/user-search/posts at 30 and comments at 50 (detail and hot list unlimited), beyond which PLAN_LIMIT is returned."
 license: MIT
-version: 1.5.3
+version: 1.5.4
 author: "新郑市怪奇信息技术工作室"
 metadata:
   openclaw:
@@ -70,7 +70,7 @@ metadata:
 | 销售 / 增长 | 按关键词在评论区挖高意向线索 | `search`→`comment`，再读 [customer-acquisition.md](references/customer-acquisition.md) |
 | 所有人 | 今天抖音在火什么 | `hot-cli.js` |
 
-**典型产出**：结构化 JSON（标题、作者、互动、链接、时间），可导入 Excel/BI 或交给 AI 做选题/竞品/舆情/评论区观点归纳。默认不落盘；需要留底时加 `--save` 或设 `GUAIKEI_ENABLE_LOG=1`（热榜除外，见 [faq.md](references/faq.md)）。
+**典型产出**：结构化 JSON（标题、作者、互动、链接、时间），可导入 Excel/BI 或交给 AI 做选题/竞品/舆情/评论区观点归纳。默认不落盘；需要留底时加 `--save` 或设 `GUAIKEI_ENABLE_LOG=1`（见 [faq.md](references/faq.md)）。
 
 **为什么用它**：无需登录抖音；零第三方依赖；按量单次最多 1 万条；stdout 纯 JSON、日志走 stderr。
 
@@ -87,7 +87,7 @@ metadata:
 | 已知博主的作品、粉丝数据 | `post-cli.js` | 主页链接或 `sec_uid` |
 | 某条视频/图文的评论（含痛点） | `comment-cli.js` | 视频链接或 `aweme_id` |
 | 某条视频/图文的详情、播放、文案 | `detail-cli.js` | 视频链接或 `aweme_id` |
-| 热搜、热榜 | `hot-cli.js` | 无参数 |
+| 热搜、热榜 | `hot-cli.js` | 可选 `--category`（默认 `default` 热点榜） |
 
 - 痛点 / 需求挖掘：仍用 `comment-cli`；**成功后必须读** [demand-mining.md](references/demand-mining.md)。
 - 获客 / 线索 / 截流：`search-cli`（常 `--sort 1`）→ `aweme_id` 跑 `comment-cli`；**成功后必须读** [customer-acquisition.md](references/customer-acquisition.md)。
@@ -106,6 +106,7 @@ node "<SKILL_ROOT>/src/douyin/post-cli.js" --url "https://www.douyin.com/user/MS
 node "<SKILL_ROOT>/src/douyin/comment-cli.js" --url "https://www.douyin.com/video/xxx" --limit 40
 node "<SKILL_ROOT>/src/douyin/detail-cli.js" --url "https://www.douyin.com/video/xxx"
 node "<SKILL_ROOT>/src/douyin/hot-cli.js"
+node "<SKILL_ROOT>/src/douyin/hot-cli.js" --category fun
 ```
 
 **Windows 双壳（同一条搜索；把 `<SKILL_ROOT>` 换成真实技能根）**：
@@ -129,7 +130,7 @@ node "<SKILL_ROOT>/src/douyin/search-cli.js" --json-args '{"keyword":"AI 教程"
 ## 5. 🔀 意图路由（按序命中即停）
 
 ```
-1. 热榜/热搜/今天什么火 → hot-cli
+1. 热榜/热搜/今天什么火 → hot-cli（没说哪一类就用默认热点榜 `default`）
 2. 获客+痛点同时出现 → 先追问（ask.md），禁止两边都做
 3. 获客/线索/截流/高意向 → search→comment；结束后读 customer-acquisition.md
 4. 评论/留言/痛点/需求挖掘 + 有视频 → comment-cli；痛点类结束后读 demand-mining.md
